@@ -773,6 +773,30 @@ test("queens: squares named in a hint take their region's colour and light up", 
   await page.screenshot({ path: "test-results/screens/queens-hint-refs.png" });
 });
 
+test("the hint selects its square, but that isn't the player's tap: closing the hint and tapping again never fills it", async ({ page }) => {
+  await page.goto(playUrl("classic-easy"));
+  await readBoard(page);
+  const sheet = page.getByTestId("hint-sheet");
+  await digitKey(page, 5).click(); // the digit a tap on the selected square would repeat
+  const openHint = async () => {
+    await page.getByTestId("tool-hint").click();
+    await page.getByTestId("hint-next").click(); // → what: the hint selects its square
+  };
+  await openHint();
+  const target = cellLocator(page, Number(await page.locator(".board .cell.sel").getAttribute("data-cell")));
+  await target.dblclick(); // the first tap closes the hint, the second only selects
+  await expect(sheet).not.toHaveClass(/open/);
+  await expect(target).toHaveClass(/\bsel\b/);
+  await expect(target.locator(".v")).toHaveText("");
+  // The same when the player had selected that square before asking, and closes with Esc.
+  await openHint();
+  await page.keyboard.press("Escape");
+  await target.click();
+  await expect(target.locator(".v")).toHaveText("");
+  await target.click(); // selected by the player's own tap now: the next one repeats the digit
+  await expect(target.locator(".v")).toHaveText("5");
+});
+
 test("queens: a tap on the board while a hint is open only closes it", async ({ page }) => {
   await page.goto(playUrl("queens-easy"));
   const cell = page.locator(".qcell").first();
@@ -1280,6 +1304,22 @@ test("hardcore: one mistake loses the puzzle — the answer shows and holds unti
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem("cagecoach.progress") ?? "{}") as { solved?: Record<string, string[]> });
   expect(Object.values(progress.solved ?? {}).flat()).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem("cagecoach.results"))).toBeNull();
+});
+
+test("hardcore: a tap on the selected square doesn't enter the last digit; it still pencils in notes mode", async ({ page }) => {
+  await playUnder(page, { allowMistakes: "hardcore" });
+  await page.goto(playUrl("classic-easy"));
+  const empty = (await readBoard(page)).find((x) => !x.value)!;
+  const cell = cellLocator(page, empty.cell);
+  await digitKey(page, 5).click(); // the active digit
+  await cell.dblclick();
+  await cell.click();
+  await expect(cell).toHaveClass(/\bsel\b/);
+  await expect(cell.locator(".v")).toHaveText("");
+  await expect(page.locator('.play[data-lost="true"]')).toHaveCount(0);
+  await page.getByTestId("tool-notes").click();
+  await cell.click();
+  await expect(cell.locator(".notes i.on")).toHaveText(["5"]);
 });
 
 test("a lost game can't be picked up again: leaving, or the menu, offers no way back to it", async ({ page }) => {

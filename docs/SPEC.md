@@ -42,7 +42,8 @@ in §4.
   select several; a digit then pencils into all of them (or comes out of all, if all have it),
   and Erase wipes them all (digits and notes), each as one undo step. A cell acts on release, not
   on press: pressing the selected cell to start a drag never pencils anything, while a plain tap
-  on it repeats the last digit. **Hold an empty square** (a deliberate ~1.5 s press, one knob in
+  on it repeats the last digit (in Hardcore only as a note: a stray double tap must never lose
+  the puzzle). **Hold an empty square** (a deliberate ~1.5 s press, one knob in
   `sudoku-board.ts`) and a wheel of digit dots floats around it; flick toward one and let go to
   enter it — as an answer or a note, following the mode — or release near the centre to cancel.
 - **Auto notes** is a layer, not a fill: digits under your own notes, showing what the rules
@@ -174,7 +175,8 @@ a name pulses its ring. Learn examples and the Σ45 lens equation colour names t
 While the sheet is open the board is pinned above it, so every row stays visible, and faint row
 and column numbers appear around it; the row and column of each named square light up in that
 square's colour. A tap on the board then only closes the sheet: it never selects, places or
-marks anything (all three modes).
+marks anything (all three modes). In Sudoku the next tap only selects, even on the square the hint
+had selected, so a double tap on it can't enter a digit.
 
 ### Technique coverage
 - **Sudoku (classic + killer):** full house, hidden/naked singles, pointing, box/line reduction,

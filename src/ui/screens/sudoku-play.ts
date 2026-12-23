@@ -83,6 +83,8 @@ class SudokuPlay implements Screen {
   private notesHidden = false;
   /** Whether the cell being pressed was already the selection (a tap on it repeats the last digit). */
   private pressWasSelected = false;
+  /** A hint just closed (it may have chosen the selected square itself): the next tap only selects. */
+  private hintJustClosed = false;
   private notesMode = false;
   /** Shift held on its own: notes mode for as long as it's down, without touching the toggle. */
   private shiftHeld = false;
@@ -470,6 +472,8 @@ class SudokuPlay implements Screen {
     this.peekDigit = 0;
     // Back in the window with Shift already down: no key event said so, but the press does.
     this.shiftHeld = shiftOnly(e);
+    const afterHint = this.hintJustClosed;
+    this.hintJustClosed = false;
     if (e.shiftKey || e.ctrlKey || e.metaKey) {
       const set = this.multi.length ? [...this.multi] : this.selected !== null ? [this.selected] : [];
       const i = set.indexOf(c);
@@ -483,7 +487,7 @@ class SudokuPlay implements Screen {
       this.render();
       return;
     }
-    this.pressWasSelected = this.selected === c && this.multi.length <= 1;
+    this.pressWasSelected = !afterHint && this.selected === c && this.multi.length <= 1;
     this.dragBase = []; // a plain press starts the drag's selection fresh
     this.multi = [];
     this.selected = c;
@@ -491,9 +495,13 @@ class SudokuPlay implements Screen {
     this.render();
   }
 
-  /** A tap (no drag) on the cell that was already selected repeats the last digit. */
+  /**
+   * A tap (no drag) on the cell that was already selected repeats the last digit. Not as an answer in
+   * Hardcore, where a stray double tap would lose the puzzle: there it only repeats notes.
+   */
   private onCellTap(c: CellId): void {
     if (!this.pressWasSelected || this.selected !== c) return;
+    if (settings().allowMistakes === "hardcore" && !this.notesMode) return;
     if (this.activeDigit && !this.game.given[c] && !this.game.grid[c]) this.onDigit(this.activeDigit);
   }
 
@@ -900,6 +908,7 @@ class SudokuPlay implements Screen {
   }
 
   private closeHint(): void {
+    this.hintJustClosed = true;
     this.sheet.close();
     this.hint = null;
     this.route = null;
