@@ -3,7 +3,7 @@
 What's new in Nonet, newest first. The app shows this file under Settings → Changelog, so it is
 written for players. Read `docs/CHANGELOG-STYLE.md` before adding to it.
 
-## Unreleased
+## 1.2.1 — 2026-12-23
 
 - In Hardcore, tapping the selected square again no longer enters your last number, so a stray double tap can't lose the puzzle; in notes mode it still pencils.
 - Fixed: a quick double tap on a hint's square closed the hint and then filled the square in.
