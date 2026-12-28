@@ -13,3 +13,10 @@ jobs:
     with:
       node-version: "24"
       run: "npm run check"
+
+  # The screens in a real browser. Its own job, so it runs beside the check above.
+  e2e:
+    uses: Kautiontape/ci/.github/workflows/node.yml@main
+    with:
+      node-version: "24"
+      run: "npx playwright install --with-deps chromium && npm run test:e2e"
