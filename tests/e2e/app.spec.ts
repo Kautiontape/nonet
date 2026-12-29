@@ -1584,6 +1584,27 @@ test("a lost game's Tap to continue sits under the board, off the board and the 
     }
 });
 
+test("queens: the gesture line goes after the first few levels, and its space stays", async ({ page }) => {
+  await page.goto(playUrl("queens-easy"));
+  const help = page.getByTestId("qhelp");
+  await expect(help).toContainText("double-tap queen");
+  await landed(page);
+  const board = await page.getByTestId("qboard").boundingBox();
+  // Three levels solved, at any difficulty.
+  await page.evaluate(() => {
+    localStorage.setItem("cagecoach.progress", JSON.stringify({ solved: {}, best: {}, streak: null, counters: {}, levels: { d: { "queens-easy": 2, "queens-hard": 1 } } }));
+  });
+  await page.reload();
+  await landed(page);
+  await expect(help).toHaveText("");
+  expect(await page.getByTestId("qboard").boundingBox()).toEqual(board);
+  // Scratching still brings its bar up there.
+  await page.getByTestId("tool-scratch").click();
+  await expect(page.getByTestId("scratch-wipe")).toBeVisible();
+  await page.getByTestId("scratch-wipe").click();
+  await expect(help).toHaveText("");
+});
+
 test("the build keeps the blur behind Settings, Pause and the results banner", async ({ page }) => {
   // Chrome reads only the standard property, which the minifier drops if the source spells out both.
   const blur = (q: string) => page.locator(q).evaluate((el) => getComputedStyle(el).backdropFilter);
