@@ -545,6 +545,79 @@ button:disabled {
   }
 }
 
+/* Bigger screens: title, games and footer are one block in the middle that grows with the window.
+   --u, a board square, sets every size; --t is the small text. 12.2 squares and 130px is the
+   block's height, the beta tag included. */
+@media (min-width: 600px) {
+  .home {
+    --u: clamp(38px, min(calc((100dvh - 130px) / 12.2), calc((100vw - 32px) / 8.6)), 84px);
+    --t: clamp(15px, calc(var(--u) * 0.25), 20px);
+    max-width: calc(var(--u) * 8.6 + 32px);
+    justify-content: center;
+    gap: calc(var(--u) * 0.42);
+    padding-top: calc(20px + env(safe-area-inset-top));
+  }
+
+  .mode-list {
+    --u: inherit;
+    flex: none;
+  }
+
+  .wordmark {
+    font-size: calc(var(--u) * 1.5);
+  }
+
+  .streak {
+    font-size: calc(var(--t) - 2px);
+  }
+
+  .mode-name {
+    font-size: calc(var(--u) * 0.66);
+  }
+
+  .mode-card.saved:not(.open) .mode-name {
+    top: calc(50% - var(--u) * 0.3);
+  }
+
+  .mode-card.open .mode-name {
+    top: calc(var(--u) * 0.18);
+  }
+
+  .mode-card:not(.open) .resume {
+    top: calc(50% + var(--u) * 0.06);
+  }
+
+  .resume,
+  .level b {
+    font-size: var(--t);
+  }
+
+  .level small {
+    font-size: calc(var(--t) - 3px);
+  }
+
+  .levels {
+    height: clamp(54px, calc(var(--u) * 1.2), 100px);
+  }
+
+  /* Off the bottom edge, so the row gets its lower line too. */
+  .home-foot {
+    --safe: 0px;
+    margin-block: 0;
+    border-bottom: 2px solid color-mix(in srgb, var(--a1) 60%, transparent);
+  }
+
+  .home-foot .btn {
+    height: clamp(60px, var(--u), 80px);
+    font-size: var(--t);
+  }
+
+  .home-foot .btn .icon {
+    width: calc(var(--t) * 1.25);
+    height: calc(var(--t) * 1.25);
+  }
+}
+
 /* ---------------------------------------------------------------- play layout */
 
 .play {

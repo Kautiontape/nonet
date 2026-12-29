@@ -101,7 +101,7 @@ in §4.
   name. Tapping one slides Easy, Medium, Hard and Expert in from the right (one game open at a
   time, none to start with); tapping the strip again closes it. Calm effects and reduced motion
   fade them in instead. Learn, Scores and Settings are the three cells of a board row along the
-  bottom edge.
+  bottom edge; on a bigger screen the title, games and that row are one centred block.
 - Games autosave per mode; a game in progress shows its level and time under its name on the home
   screen, and tapping that line resumes it.
 - **Messages and tips** never cover the board, the cage bar, the tools or the pad: they sit just
