@@ -13,6 +13,7 @@ calm: one thing asks for attention at a time.
 
 - **Grid lines, not cards.** Settings rows sit on grid lines, switches are two squares, Scores is one table.
 - **Home** is three strips, each a static corner of that game's board fading into the dark beside its name.
+- **The home footer** is a board's bottom row: a box line over three cells, off the edges of the screen. A pressed cell lights whole.
 - Corners are square or slightly rounded, like cells. Panels over a game blur it.
 
 ## Colour

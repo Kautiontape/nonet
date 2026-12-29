@@ -57,7 +57,10 @@ for (const [width, height] of [[360, 640], [412, 915], [1280, 720]] as const)
     expect(await apart(".mode-name", ".resume")).toBe(true);
     expect(await apart(".resume", ".level")).toBe(true);
     expect(await apart(".mode-name", ".level:last-child")).toBe(true);
-    // Everything fits without scrolling.
+    // The footer is one row of cells along the bottom edge, and everything fits without scrolling.
+    const foot = (await page.locator(".home-foot").boundingBox())!;
+    expect(Math.round(foot.y + foot.height)).toBe(height);
+    if (width < 600) expect([foot.x, foot.width]).toEqual([0, width]);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
     await resume.click();
     await expect(page.getByTestId("qboard")).toBeVisible();
@@ -1215,6 +1218,10 @@ test("after an update, Settings and its Changelog glow for someone who has playe
   await page.reload();
   await expect(settingsBtn).toHaveClass(/\bnews\b/);
   await expect(settingsBtn.locator(".news-badge")).toBeVisible();
+  // The cell ends at the screen's edge, so the badge has to sit inside it.
+  const [cell, badge] = [(await settingsBtn.boundingBox())!, (await settingsBtn.locator(".news-badge").boundingBox())!];
+  expect(badge.y).toBeGreaterThanOrEqual(cell.y);
+  expect(badge.x + badge.width).toBeLessThanOrEqual(cell.x + cell.width);
   await page.screenshot({ path: "test-results/screens/whats-new-home.png" });
   await settingsBtn.click();
   await expect(link).toHaveClass(/\bnews\b/);
@@ -1646,7 +1653,8 @@ test("queens: the gesture line goes after the first few levels, and its space st
   await page.reload();
   await landed(page);
   await expect(help).toHaveText("");
-  expect(await page.getByTestId("qboard").boundingBox()).toEqual(board);
+  // Polled: the board may still be growing into place after the reload.
+  await expect.poll(() => page.getByTestId("qboard").boundingBox()).toEqual(board);
   // Scratching still brings its bar up there.
   await page.getByTestId("tool-scratch").click();
   await expect(page.getByTestId("scratch-wipe")).toBeVisible();

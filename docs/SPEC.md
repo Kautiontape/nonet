@@ -100,7 +100,8 @@ in §4.
 - **Home**: a strip per game shows a static corner of its board fading into the dark beside its
   name. Tapping one slides Easy, Medium, Hard and Expert in from the right (one game open at a
   time, none to start with); tapping the strip again closes it. Calm effects and reduced motion
-  fade them in instead.
+  fade them in instead. Learn, Scores and Settings are the three cells of a board row along the
+  bottom edge.
 - Games autosave per mode; a game in progress shows its level and time under its name on the home
   screen, and tapping that line resumes it.
 - **Messages and tips** never cover the board, the cage bar, the tools or the pad: they sit just

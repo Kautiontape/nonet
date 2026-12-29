@@ -482,16 +482,67 @@ button:disabled {
   }
 }
 
+/* The bottom row of a board: a box line over three cells, running off the edges of the screen. */
 .home-foot {
-  margin-top: auto;
+  --safe: env(safe-area-inset-bottom);
+  margin: auto -16px calc(-20px - var(--safe));
+  border-top: 2px solid color-mix(in srgb, var(--a1) 60%, transparent);
   display: grid;
   /* minmax(0, …): on a narrow phone the three buttons share the width instead of pushing past it. */
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
 }
 
 .home-foot .btn {
-  padding: 0 8px;
+  height: calc(66px + var(--safe));
+  padding: 0 8px var(--safe);
+  border: none;
+  border-radius: 0;
+  background: rgba(6, 10, 30, 0.9);
+  color: var(--ink);
+}
+
+.home-foot .btn + .btn {
+  border-left: 1px solid rgba(150, 175, 255, 0.28);
+}
+
+.home-foot .btn .icon {
+  color: var(--a1);
+}
+
+.home-foot .btn:active {
+  transform: none;
+  background: color-mix(in srgb, var(--a1) 22%, rgba(6, 10, 30, 0.95));
+}
+
+.home-foot .btn:focus-visible {
+  outline-offset: -4px;
+}
+
+/* A new version: the glow and the badge stay inside the cell, which ends at the screen's edge. */
+.home-foot .btn.news {
+  box-shadow: inset 0 0 22px -4px color-mix(in srgb, var(--a1) 70%, transparent);
+  animation-name: foot-news;
+}
+
+@keyframes foot-news {
+  50% {
+    box-shadow: inset 0 0 32px -2px color-mix(in srgb, var(--a1) 95%, transparent);
+  }
+}
+
+.home-foot .btn.news .news-badge {
+  top: 6px;
+  right: 6px;
+}
+
+@media (min-width: 600px) {
+  .home-foot {
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .home-foot .btn.news .news-badge {
+    right: 34px; /* clear of the fade */
+  }
 }
 
 /* ---------------------------------------------------------------- play layout */
