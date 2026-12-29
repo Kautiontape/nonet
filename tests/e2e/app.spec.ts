@@ -1617,13 +1617,15 @@ test("killer: Σ45 is explained the first time it's tapped, and only then", asyn
   await page.goto(playUrl("killer-easy"));
   await landed(page);
   await page.getByTestId("lens").click();
-  await expect(page.locator(".tip-toast")).toContainText("adds up to 45");
+  // Its own tip only: the first-game one may still turn up, since looking at the lens isn't a move.
+  const tip = page.locator(".tip-toast:not(.out)", { hasText: "adds up to 45" });
+  await expect(tip).toBeVisible();
   expect(await covered(page, GAME)).toEqual([]);
   await page.getByTestId("lens").click();
-  await expect(page.locator(".tip-toast:not(.out)")).toHaveCount(0);
+  await expect(tip).toHaveCount(0);
   await page.getByTestId("lens").click();
   await expect(page.locator(".cell.lens-region")).toHaveCount(9);
-  await expect(page.locator(".tip-toast:not(.out)")).toHaveCount(0);
+  await expect(tip).toHaveCount(0);
 });
 
 test("a lost game's Tap to continue sits under the board, off the board and the pad", async ({ page }) => {
