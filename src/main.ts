@@ -65,8 +65,8 @@ addEventListener(
 // Browsers only allow audio after a gesture: unlock on the first touch anywhere.
 addEventListener("pointerdown", () => sound.unlock(), { capture: true, once: true });
 
-// Offline play once installed. Skipped in dev and wherever service workers aren't allowed.
-if (import.meta.env.PROD && import.meta.env.VITE_TARGET !== "artifact" && "serviceWorker" in navigator && location.protocol === "https:")
+// Offline play once installed. Skipped in dev, in the copies hosted elsewhere and wherever service workers aren't allowed.
+if (import.meta.env.PROD && !import.meta.env.VITE_TARGET && "serviceWorker" in navigator && location.protocol === "https:")
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 
 // ?play=killer-medium jumps straight into a game, and ?play=killer-medium-<board id> into that

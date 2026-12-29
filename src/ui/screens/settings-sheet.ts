@@ -447,7 +447,7 @@ function backupRow(): HTMLElement {
       "div",
       null,
       h("b", null, "Your progress"),
-      h("small", null, "Scores, settings and games in progress are saved in this browser. Save a backup file to keep them safe, or to move them without sync."),
+      h("small", null, `Scores, settings and games in progress are saved in this browser. Save a backup file to keep them safe, or to move them ${SYNC_AVAILABLE ? "without sync" : "to another device"}.`),
     ),
     actions,
     confirm,

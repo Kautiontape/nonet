@@ -33,10 +33,12 @@ function channel(): Plugin {
 /**
  * The build's version, shown under Settings: `git describe` of the checkout, so it is "v0.1.0" at a
  * release tag, "v0.1.0-3-gabc1234" three commits past it, and a bare hash before the first tag.
+ * The itch.io copy only goes out with a release, so it always names the last one.
  */
 function version(): string {
   try {
-    return execSync('git describe --tags --always --match "v*"', { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    const last = process.env.VITE_TARGET === "itch" ? " --abbrev=0 --exclude \"v*-*\"" : "";
+    return execSync(`git describe --tags --always --match "v*"${last}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {
     return `v${(JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version}`;
   }

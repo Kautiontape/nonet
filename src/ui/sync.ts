@@ -9,8 +9,8 @@ import type { App } from "./app";
 import { applySyncedSettings, syncedSettings, type SyncedSettings } from "./settings";
 import { load, loadProgress, makeBackup, onChange, remove, save, saveQuiet } from "./store";
 
-/** Not in the single-page artifact build: it is hosted away from the sync location. */
-export const SYNC_AVAILABLE = import.meta.env.VITE_TARGET !== "artifact";
+/** Not in the copies hosted elsewhere (VITE_TARGET: artifact, itch): they are away from the sync location. */
+export const SYNC_AVAILABLE = !import.meta.env.VITE_TARGET;
 
 /** The keys that travel. `settings` goes as the synced subset only; `settingsAt` says when it last changed. */
 const SYNCED = new Set(["progress", "results", "seen", "settings", "settingsAt", "game.classic", "game.killer", "game.queens"]);

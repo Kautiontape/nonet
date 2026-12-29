@@ -4,3 +4,4 @@ test-results
 playwright-report
 .claude/worktrees/
 dist-artifact
+dist-itch
