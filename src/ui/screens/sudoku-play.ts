@@ -323,7 +323,7 @@ class SudokuPlay implements Screen {
       this.multi.length > 1
         ? h("span", { class: "notes-flag" }, `${this.multi.length} cells · digits pencil into all`)
         : notes
-          ? h("span", { class: "notes-flag" }, "✎ Pencil mode")
+          ? h("span", { class: "notes-flag" }, "✎ Notes on")
           : this.notesHidden
             ? h("span", { class: "notes-flag" }, "Notes hidden · hold Notes to show")
             : h("span", { class: "dim" }, `${Math.round(p * 100)}%`),

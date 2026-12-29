@@ -41,7 +41,7 @@ export const DIFFICULTY_LABEL: Record<string, string> = {
 };
 
 export const MODE_LABEL: Record<string, string> = {
-  classic: "Classic",
+  classic: "Sudoku",
   killer: "Killer",
   queens: "Queens",
 };

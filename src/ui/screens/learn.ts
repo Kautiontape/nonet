@@ -57,8 +57,8 @@ export function openLearn(focus?: string): void {
       h(
         "summary",
         null,
-        h("div", { class: "tech-pips", "aria-label": `Tier ${t.tier}` }, ...[1, 2, 3, 4, 5].map((i) => h("i", { class: i <= t.tier ? "on" : "" }))),
-        h("div", { class: "tech-name" }, h("b", null, t.name), h("small", null, `${TIER_NAMES[t.tier] ?? ""}${seen ? ` · seen in ${seen} hint${seen === 1 ? "" : "s"}` : ""}`)),
+        h("div", { class: "tech-pips", role: "img", "aria-label": `Tier ${t.tier}` }, ...[1, 2, 3, 4, 5].map((i) => h("i", { class: i <= t.tier ? "on" : "" }))),
+        h("div", { class: "tech-name" }, h("b", null, t.name), seen ? h("small", null, `Seen in ${seen} hint${seen === 1 ? "" : "s"}`) : null),
       ),
       h("p", { class: "tech-summary" }, t.summary),
       h("h4", null, "How to spot it"),

@@ -446,7 +446,7 @@ test("classic easy can be solved by hints; the next level follows on its own and
   await page.getByRole("button", { name: "Scores" }).click();
   const scores = page.getByTestId("scores");
   await expect(scores.getByTestId("score-row")).toHaveCount(1);
-  await expect(scores.getByTestId("score-row")).toContainText("Classic · Easy");
+  await expect(scores.getByTestId("score-row")).toContainText("Sudoku · Easy");
   await expect(scores.locator(".record:not(.none)")).toHaveCount(1);
   await page.screenshot({ path: "test-results/screens/scores.png" });
 });
@@ -1603,6 +1603,26 @@ test("queens: the gesture line goes after the first few levels, and its space st
   await expect(page.getByTestId("scratch-wipe")).toBeVisible();
   await page.getByTestId("scratch-wipe").click();
   await expect(help).toHaveText("");
+});
+
+test("Scores is one table: difficulties across the top, a row per mode, nothing where nothing's solved", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("cagecoach.progress", JSON.stringify({ solved: {}, best: { "classic-easy": 188_000 }, streak: null, counters: {}, levels: { d: { "classic-easy": 12 } } }));
+    const done = { mode: "classic", difficulty: "easy", time: 188_000, hints: 0, at: Date.now() };
+    localStorage.setItem("cagecoach.results", JSON.stringify([{ ...done, level: 12, mistakes: 1 }, { ...done, level: 11, mistakes: 2 }]));
+  });
+  await page.goto("/");
+  await page.getByTestId("open-scores").click();
+  const table = page.getByRole("table", { name: "Best times" });
+  await expect(table.getByRole("columnheader")).toHaveText(["Easy", "Medium", "Hard", "Expert"]);
+  await expect(table.getByRole("rowheader")).toHaveText(["Sudoku", "Killer", "Queens"]);
+  await expect(table.locator(".record").first()).toHaveText("3:0812 solved");
+  await expect(table.locator(".record.none")).toHaveText(Array(11).fill(""));
+  const rows = page.getByTestId("score-row");
+  await expect(rows.nth(0)).toContainText("1 mistake");
+  await expect(rows.nth(1)).toContainText("2 mistakes");
+  await page.getByTestId("scores").getByRole("tab", { name: "Killer" }).click();
+  await expect(table.getByRole("rowheader")).toHaveText(["Killer"]);
 });
 
 test("the build keeps the blur behind Settings, Pause and the results banner", async ({ page }) => {

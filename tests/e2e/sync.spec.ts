@@ -94,7 +94,7 @@ test("sync: turn it on from one device and join from another; scores and gamepla
   await pb.keyboard.press("Escape");
   await expect(pb.getByTestId("play-classic-easy")).toContainText("2 solved");
   await pb.getByTestId("open-scores").click();
-  await expect(pb.getByTestId("scores")).toContainText("2 cleared");
+  await expect(pb.getByTestId("scores")).toContainText("2 solved");
   await expect(pb.getByTestId("scores")).toContainText("1:30");
   await pb.keyboard.press("Escape");
 

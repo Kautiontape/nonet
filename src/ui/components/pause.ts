@@ -42,7 +42,6 @@ export function openPause(time: string | null): void {
     h("h2", { class: "pause-word" }, "Paused"),
     time ? h("p", { class: "pause-time" }, time) : null,
     h("button", { class: "btn primary pause-resume", type: "button", "data-testid": "resume" }, svgIcon(ICONS.play), "Resume"),
-    h("p", { class: "pause-tip" }, "The timer's stopped. Tap anywhere to carry on."),
   );
   document.body.append(overlay);
   overlay.querySelector<HTMLElement>(".pause-resume")?.focus();

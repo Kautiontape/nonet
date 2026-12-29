@@ -1,5 +1,5 @@
 /**
- * Scores: records (best time and levels cleared) for every mode and difficulty, then the history
+ * Scores: best times and levels solved for every mode and difficulty, then the history
  * of finished levels, newest first. An overlay, so it opens mid-game without losing the board.
  */
 import { DIFFICULTIES } from "../../engine/types";
@@ -20,6 +20,9 @@ const TABS: { id: Filter; label: string }[] = [
 
 const MODES = ["classic", "killer", "queens"] as const;
 
+/** "1 mistake", "2 mistakes", or nothing for none. */
+const count = (n: number, one: string): string => (n ? `${n} ${one}${n === 1 ? "" : "s"}` : "");
+
 /** "Today 14:05", "Yesterday 09:12", "Mon 18:40", or "3 Oct". */
 function when(at: number, now = new Date()): string {
   const d = new Date(at);
@@ -39,26 +42,31 @@ export function openScores(): void {
   const content = h("div", { class: "scores-content" });
   const tabButtons = TABS.map((t) => h("button", { class: "tab", type: "button", role: "tab", "data-tab": t.id, onclick: () => show(t.id) }, t.label));
 
+  // One table: the difficulties across the top once, a row per mode. Nothing solved there, an empty cell.
   const records = (modes: readonly string[]): HTMLElement =>
     h(
-      "div",
-      { class: "records" },
-      ...modes.map((m) =>
-        h(
-          "div",
-          { class: `record-row mode-${m}` },
-          h("b", null, MODE_LABEL[m] ?? m),
-          ...DIFFICULTIES.map((d) => {
-            const best = progress.best[`${m}-${d}`];
-            const cleared = progress.beaten[`${m}-${d}`] ?? 0;
-            return h(
-              "span",
-              { class: `record${best === undefined ? " none" : ""}` },
-              h("small", null, DIFFICULTY_LABEL[d]!),
-              h("b", null, best === undefined ? "—" : formatTime(best)),
-              h("small", null, cleared ? `${cleared} cleared` : "not yet"),
-            );
-          }),
+      "table",
+      { class: "records", "aria-label": "Best times" },
+      h("thead", null, h("tr", null, h("td"), ...DIFFICULTIES.map((d) => h("th", { scope: "col" }, DIFFICULTY_LABEL[d]!)))),
+      h(
+        "tbody",
+        null,
+        ...modes.map((m) =>
+          h(
+            "tr",
+            { class: `record-row mode-${m}` },
+            h("th", { scope: "row" }, MODE_LABEL[m] ?? m),
+            ...DIFFICULTIES.map((d) => {
+              const best = progress.best[`${m}-${d}`];
+              const solved = progress.beaten[`${m}-${d}`] ?? 0;
+              return h(
+                "td",
+                { class: `record${best === undefined ? " none" : ""}` },
+                best === undefined ? null : h("b", null, formatTime(best)),
+                solved ? h("small", null, `${solved} solved`) : null,
+              );
+            }),
+          ),
         ),
       ),
     );
@@ -81,7 +89,7 @@ export function openScores(): void {
         h(
           "small",
           null,
-          r.perfect ? "Perfect" : [r.mistakes ? `${r.mistakes} ✕` : "", r.hints ? `${r.hints} hint${r.hints === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "),
+          r.perfect ? "Perfect" : [count(r.mistakes, "mistake"), count(r.hints, "hint")].filter(Boolean).join(" · "),
           r.record ? h("span", { class: "score-badge" }, "★ record") : r.first ? h("span", { class: "score-badge dim" }, "first") : null,
         ),
       ),
@@ -91,7 +99,7 @@ export function openScores(): void {
     for (const b of tabButtons) b.setAttribute("aria-selected", String(b.dataset.tab === f));
     const list = results.filter((r) => f === "all" || r.mode === f);
     content.replaceChildren(
-      h("h3", null, "Records"),
+      h("h3", null, "Best times"),
       records(f === "all" ? MODES : [f]),
       h("h3", null, "Recent levels"),
       list.length
