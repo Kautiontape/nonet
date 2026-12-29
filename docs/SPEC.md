@@ -38,7 +38,7 @@ in §4.
 - Sudoku: tap cell → tap digit. Notes mode toggle; **hold a digit on the pad = light that digit up
   across the grid** (places nothing; only a tap places) and it is the active digit from then on,
   so a tap on the selected square enters it. **Hold the Notes tool = hide every note** until it
-  is held again or tapped (pencil mode shows notes); not saved. Erase, undo/redo (unlimited). Drag across cells — or Shift / Ctrl / ⌘-click — to
+  is held again or tapped (notes mode shows notes); not saved. Erase, undo/redo (unlimited). Drag across cells — or Shift / Ctrl / ⌘-click — to
   select several; a digit then pencils into all of them (or comes out of all, if all have it),
   and Erase wipes them all (digits and notes), each as one undo step. A cell acts on release, not
   on press: pressing the selected cell to start a drag never pencils anything, while a plain tap
@@ -94,7 +94,7 @@ in §4.
 - **Pause**: the timer in the top bar is also the pause button (a faint ⏸ after the time, the
   glyph alone when the timer is hidden); the game menu has Pause at the top, and P works on a
   keyboard. A near-opaque frosted cover hides the board (paused time can't be thinking time),
-  shows PAUSED, a breathing ring and the time it stopped at; the timer holds, the game is saved
+  shows PAUSED, a breathing ring, the time it stopped at and Resume; the timer holds, the game is saved
   and the music fades. A tap anywhere, Resume, Esc, Enter, Space or P carries on. Not offered
   once the puzzle is solved.
 - Games autosave per mode; "Continue" on the home screen resumes.
@@ -205,7 +205,7 @@ had selected, so a double tap on it can't enter a digit.
 - Every pack puzzle is **solvable start to finish by the hint engine's techniques**, so a hint is
   always available.
 - Bands (v2 packs, `src/engine/bands.ts`; measured in `docs/generator-research.md`):
-  - **Classic.** Easy: cross-hatching only (never a naked single), never stuck, always at least two
+  - **Sudoku** (`classic` in the code). Easy: cross-hatching only (never a naked single), never stuck, always at least two
     squares to fill. Medium: one or two late walls broken by pointing or claiming; pairs only in
     stretches. Hard: tier-3 techniques (X-Wing, Skyscraper, XY-Wing, triples…) as often as needed,
     never tier 4. Expert: 3+ tier-4+ steps; breathers have no chains, and no one technique is the
@@ -268,6 +268,8 @@ had selected, so a double tap on it can't enter a digit.
   *Flag mistakes instantly* on. Undoing a mistake doesn't take it back, a queens scratch counts
   only once kept, and changing the setting mid-game applies from the next mistake.
 - Sound: generative ambient bed per theme; every effect is quantised to the current chord.
+- Settings and Scores are drawn like a puzzle: rows between thin grid lines, a switch is two
+  squares with the filled one marking on or off, and choices are squares sharing their edges.
 - Settings: tabs for Sound & feel (Calm / Vivid / Epic effects, sound, music, haptics), Play,
   Killer, Queens and Data (backup); `prefers-reduced-motion` honoured. Under the tabs, the
   version and a Changelog link that opens `CHANGELOG.md` in a modal (Unreleased shows as "Next
@@ -284,10 +286,11 @@ had selected, so a double tap on it can't enter a digit.
 
 Per mode-difficulty: solved ids, best time, levels beaten; total solves; daily streak; per-technique hint counts
 (shown on the Learn screen); a results history (last 300 levels: time, mistakes, hints, perfect,
-record / first clear). **Scores** (home footer and the in-game menu) shows records per mode and
-difficulty and the recent levels, filterable by mode. A level's number is the levels beaten in
+record / first clear). **Scores** (home footer and the in-game menu) shows one table of best
+times and levels solved (difficulties across the top, a row per mode, an empty cell where nothing
+is solved) and the recent levels, filterable by mode. A level's number is the levels beaten in
 its mode and difficulty, plus one: every solve on every synced device counts, replays too, plus
-each board solved in the v1 packs once. The home screen's "N solved" and Scores' "N cleared" show
+each board solved in the v1 packs once. The home screen's "N solved" and Scores' show
 the same count. Everything is saved in the browser (localStorage); no accounts.
 
 **Sync across devices** (Settings → Data, above Backup): *Turn on* makes a 16-character sync
