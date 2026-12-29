@@ -3,7 +3,7 @@
 What's new in Nonet, newest first. The app shows this file under Settings → Changelog, so it is
 written for players. Read `docs/CHANGELOG-STYLE.md` before adding to it.
 
-## Unreleased
+## 1.3.0 — 2026-12-28
 
 - New look for the title screen, Settings and Scores.
 - Tips and mistake messages no longer cover the board.
