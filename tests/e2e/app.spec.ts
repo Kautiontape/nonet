@@ -1493,3 +1493,20 @@ test("queens hardcore: a wrong queen loses the puzzle, the answer shows, and a t
   await expect(page.locator(".play:not([data-lost])")).toBeVisible({ timeout: 8000 });
   await expect(page.locator(".play .title")).toContainText("Lv 1");
 });
+test("the build keeps the blur behind Settings, Pause and the results banner", async ({ page }) => {
+  // Chrome reads only the standard property, which the minifier drops if the source spells out both.
+  const blur = (q: string) => page.locator(q).evaluate((el) => getComputedStyle(el).backdropFilter);
+  await playUnder(page, { allowMistakes: "hardcore" });
+  await page.goto("/");
+  await page.getByTestId("open-settings").click();
+  expect(await blur(".overlay.settings")).toContain("blur(");
+  await page.goto(playUrl("classic-easy"));
+  await readBoard(page);
+  await page.getByTestId("pause").click();
+  expect(await blur(".overlay.pause")).toContain("blur(");
+  await page.getByTestId("resume").click();
+  await expect(page.getByTestId("paused")).toHaveCount(0);
+  await slip(page);
+  await expect(page.getByTestId("result")).toBeVisible();
+  expect(await blur(".result")).toContain("blur(");
+});
