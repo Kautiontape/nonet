@@ -5,14 +5,14 @@ written for players. Read `docs/CHANGELOG-STYLE.md` before adding to it.
 
 ## Unreleased
 
+- **A new title screen.** Each game shows a corner of its board; tap one and its four levels slide in, or tap the line under its name to carry on.
 - **Settings and Scores look like the puzzles.** Settings rows sit on grid lines with two-square switches, and Scores is one table of best times.
 - **Messages stay off the board.** Tips and mistake messages appear above it, or beside it on a wide screen; tips are shorter and go at your first move.
 - Mistakes have a red outline, and matching digits share one plain highlight, so red always means something is wrong.
 - Σ45 explains itself the first time you tap it.
 - Easier to read: larger counts on the digit pad, larger tool names, and a brighter line of Queens gestures that goes away after your first few Queens levels.
-- After a Game Over, "Tap to continue" sits under the board instead of over the digit pad.
 - Fixed: a hint's green and coloured notes could stay on the board after you closed the hint.
-- Smaller fixes and polish: menus blur the game behind them again, and "Sudoku" and "Notes on" read the same everywhere.
+- Smaller fixes and polish: menus blur the game behind them again, and "Tap to continue" after a Game Over no longer covers the digit pad.
 
 ## 1.2.1 — 2026-12-23
 

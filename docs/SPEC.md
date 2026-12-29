@@ -97,7 +97,12 @@ in §4.
   shows PAUSED, a breathing ring, the time it stopped at and Resume; the timer holds, the game is saved
   and the music fades. A tap anywhere, Resume, Esc, Enter, Space or P carries on. Not offered
   once the puzzle is solved.
-- Games autosave per mode; "Continue" on the home screen resumes.
+- **Home**: a strip per game shows a static corner of its board fading into the dark beside its
+  name. Tapping one slides Easy, Medium, Hard and Expert in from the right (one game open at a
+  time, none to start with); tapping the strip again closes it. Calm effects and reduced motion
+  fade them in instead.
+- Games autosave per mode; a game in progress shows its level and time under its name on the home
+  screen, and tapping that line resumes it.
 - **Messages and tips** never cover the board, the cage bar, the tools or the pad: they sit just
   above the board, or beside it where the window is wide enough (after a Game Over on a phone, over
   the pad, which is out of play). The first game of each mode shows one short tip, Σ45 is explained
@@ -290,7 +295,7 @@ record / first clear). **Scores** (home footer and the in-game menu) shows one t
 times and levels solved (difficulties across the top, a row per mode, an empty cell where nothing
 is solved) and the recent levels, filterable by mode. A level's number is the levels beaten in
 its mode and difficulty, plus one: every solve on every synced device counts, replays too, plus
-each board solved in the v1 packs once. The home screen's "N solved" and Scores' show
+each board solved in the v1 packs once. The "N solved" on a home level (nothing at zero) and Scores' show
 the same count. Everything is saved in the browser (localStorage); no accounts.
 
 **Sync across devices** (Settings → Data, above Backup): *Turn on* makes a 16-character sync

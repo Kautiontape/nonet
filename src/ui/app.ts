@@ -5,6 +5,7 @@
 import type { Difficulty } from "../engine/types";
 import type { Mode } from "../game/packs";
 import type { Background } from "./fx/background";
+import { clearTip } from "./components/toast";
 import type { Fx } from "./fx/particles";
 import { applyTheme, THEMES, type ThemeName } from "./palette";
 import { onSettings, settings } from "./settings";
@@ -68,6 +69,7 @@ export class App {
   async home(): Promise<void> {
     const s = await this.factories.home!(this);
     this.mount(s, "prism");
+    clearTip(); // it was about the game just left
     this.kind = "home";
     this.bg.setIntensity(0.15);
   }
