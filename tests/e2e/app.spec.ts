@@ -14,6 +14,55 @@ test("home shows the three modes and starts a game", async ({ page }) => {
   await page.screenshot({ path: "test-results/screens/classic.png" });
 });
 
+test("home: tapping a game slides its levels in, one game at a time", async ({ page }) => {
+  await page.goto("/");
+  const killer = page.getByTestId("play-killer-hard");
+  const levels = page.getByTestId("mode-killer").locator(".levels");
+  await expect(levels).toHaveJSProperty("inert", true); // out of reach while closed
+  await page.getByTestId("mode-killer").locator(".mode-head").click();
+  await expect(levels).toHaveJSProperty("inert", false);
+  await expect.poll(async () => { const b = (await killer.boundingBox())!; return b.x + b.width <= page.viewportSize()!.width; }).toBe(true);
+  // Every level is a full-size target inside its strip.
+  const strip = (await page.getByTestId("mode-killer").boundingBox())!;
+  for (const d of ["easy", "medium", "hard", "expert"]) {
+    const box = (await page.getByTestId(`play-killer-${d}`).boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    expect(box.y).toBeGreaterThanOrEqual(strip.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(strip.y + strip.height);
+  }
+  await page.getByTestId("mode-queens").locator(".mode-head").click();
+  await expect(page.getByTestId("mode-killer")).not.toHaveClass(/open/);
+  await expect(page.getByTestId("mode-queens")).toHaveClass(/open/);
+  await page.getByTestId("mode-queens").locator(".mode-head").click({ position: { x: 20, y: 20 } });
+  await expect(page.getByTestId("mode-queens")).not.toHaveClass(/open/);
+});
+
+for (const [width, height] of [[360, 640], [412, 915], [1280, 720]] as const)
+  test(`home: name, continue line and levels don't collide at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(playUrl("queens-medium"));
+    await expect(page.getByTestId("qboard")).toBeVisible();
+    await page.getByTestId("back").click();
+    const card = page.getByTestId("mode-queens");
+    const resume = page.getByTestId("resume-queens");
+    await expect(resume).toContainText("Medium");
+    await expect(page.locator(".tip-toast:not(.out)")).toHaveCount(0); // the Queens tip stays behind
+    const apart = async (a: string, b: string) => {
+      const [p, q] = [(await card.locator(a).first().boundingBox())!, (await card.locator(b).first().boundingBox())!];
+      return p.x + p.width <= q.x + 1 || q.x + q.width <= p.x + 1 || p.y + p.height <= q.y + 1 || q.y + q.height <= p.y + 1;
+    };
+    await expect.poll(() => apart(".mode-name", ".resume")).toBe(true);
+    await card.locator(".mode-head").click({ position: { x: 20, y: 20 } });
+    await page.waitForTimeout(600);
+    expect(await apart(".mode-name", ".resume")).toBe(true);
+    expect(await apart(".resume", ".level")).toBe(true);
+    expect(await apart(".mode-name", ".level:last-child")).toBe(true);
+    // Everything fits without scrolling.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    await resume.click();
+    await expect(page.getByTestId("qboard")).toBeVisible();
+  });
+
 test("classic: placing, a teaching mistake, and undo", async ({ page }) => {
   await page.goto(playUrl("classic-easy"));
   await expect(page.getByRole("gridcell")).toHaveCount(81);

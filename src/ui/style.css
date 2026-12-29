@@ -148,35 +148,6 @@ button:disabled {
   background: var(--glass);
 }
 
-.chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: 6px 4px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--m1, var(--a1)) 30%, transparent);
-  background: rgba(255, 255, 255, 0.04);
-  transition: transform 0.12s, background 0.2s;
-}
-
-.chip b {
-  font-weight: 650;
-  font-size: 15px;
-}
-
-.chip small {
-  font-size: 11px;
-  color: var(--ink-faint);
-}
-
-.chip:active {
-  transform: scale(0.96);
-  background: color-mix(in srgb, var(--m1, var(--a1)) 18%, transparent);
-}
-
 /* ---------------------------------------------------------------- home */
 
 .home {
@@ -190,7 +161,10 @@ button:disabled {
 }
 
 .home-head {
-  text-align: left;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
   padding: 0 4px;
 }
 
@@ -242,36 +216,28 @@ button:disabled {
   }
 }
 
-.tagline {
-  margin: 12px 0 0;
-  color: var(--ink-dim);
-  font-size: 15px;
-  letter-spacing: 0.02em;
-}
-
 .streak {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  font-size: 12px;
+  padding-bottom: 4px;
+  font-size: 13px;
   color: var(--warn);
-  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
 }
 
+/* Each game is a strip of its real board, three squares tall, that fades into the dark where its
+   name sits. --u is one of those squares; it shrinks on a short phone so all three fit. */
 .mode-list {
+  --u: clamp(38px, calc((100dvh - 300px) / 9), 58px);
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 14px;
+  justify-content: space-evenly;
+  gap: 16px;
+  margin: 0 -16px;
 }
 
 .mode-card {
-  border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--m1) 32%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--m1) 16%, rgba(8, 11, 28, 0.88)), rgba(8, 11, 28, 0.88) 55%, color-mix(in srgb, var(--m3) 10%, rgba(8, 11, 28, 0.88)));
-  box-shadow: 0 18px 50px -24px var(--m1), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+  height: calc(var(--u) * 3);
   overflow: hidden;
-  transition: box-shadow 0.3s, transform 0.2s;
   animation: card-in 0.6s cubic-bezier(0.2, 1, 0.3, 1) both;
 }
 
@@ -290,98 +256,230 @@ button:disabled {
   }
 }
 
-.mode-card.open {
-  box-shadow: 0 18px 60px -18px var(--m1), 0 0 0 1px color-mix(in srgb, var(--m1) 50%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
 .mode-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  padding: 16px;
+  padding: 0;
   border: none;
   background: none;
-  text-align: left;
 }
 
-.mode-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  flex: none;
-  border-radius: 16px;
+.mode-head:focus-visible {
+  outline-offset: -3px;
+}
+
+.mode-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  font-weight: 600;
+  mask-image: linear-gradient(90deg, #000 30%, transparent 62%);
+  transition: opacity 0.25s;
+}
+
+.mode-head:active .mode-art {
+  opacity: 0.8;
+}
+
+.mode-card.open .mode-art {
+  opacity: 0.7;
+}
+
+.art-ground {
+  fill: rgba(6, 10, 30, 0.9);
+}
+
+.mode-art path {
+  fill: none;
+}
+
+.art-line {
+  stroke: rgba(150, 175, 255, 0.16);
+}
+
+.art-box {
+  stroke: color-mix(in srgb, var(--m1) 60%, transparent);
+  stroke-width: 1.6;
+}
+
+.art-cage {
+  stroke: rgba(255, 214, 243, 0.75);
+  stroke-width: 1.4;
+  stroke-dasharray: 4.5 3.5;
+}
+
+.art-wall {
+  stroke: #02060a;
+  stroke-width: 3.2;
+  stroke-linecap: square;
+}
+
+.mode-art .art-crown {
+  fill: rgba(255, 255, 255, 0.25);
+  stroke: #fff;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.mode-name {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(27px, 8.4vw, 38px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--m1);
-  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--m1) 30%, transparent), transparent 70%), rgba(255, 255, 255, 0.03);
-  border: 1px solid color-mix(in srgb, var(--m1) 45%, transparent);
-  box-shadow: 0 0 22px -6px var(--m1);
+  text-shadow: 0 0 12px var(--base), 0 0 4px var(--base);
+  transform: translateY(-50%);
+  transition: top 0.3s cubic-bezier(0.2, 1, 0.3, 1), transform 0.3s cubic-bezier(0.2, 1, 0.3, 1);
 }
 
-.mode-icon .icon {
-  width: 30px;
-  height: 30px;
-  filter: drop-shadow(0 0 6px var(--m1));
+/* With a game in progress, the name lifts to make room for the line that continues it. */
+.mode-card.saved .mode-name {
+  top: calc(50% - 16px);
 }
 
-.mode-text {
-  flex: 1;
-  min-width: 0;
+.resume {
+  position: absolute;
+  isolation: isolate;
+  right: 10px;
+  top: calc(50% + 4px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  height: 44px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 8px var(--base), 0 0 3px var(--base);
+  transition: right 0.3s cubic-bezier(0.2, 1, 0.3, 1), top 0.3s cubic-bezier(0.2, 1, 0.3, 1);
 }
 
-.mode-text h2 {
-  margin: 0;
-  font-size: 21px;
+/* The plate behind the line when the strip is open: 34px to look at, 44px to hit. */
+.resume::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--m1) 9%, rgba(6, 10, 28, 0.95));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.resume .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--m1);
+}
+
+.resume:active {
+  color: var(--m1);
+}
+
+/* Open: the name and the continue line move to the top of the strip, and the four levels run in
+   from the right under them, Easy first. They can be tapped before they stop. */
+.mode-card.open .mode-name {
+  top: 9px;
+  transform: none;
+}
+
+.mode-card.open .resume {
+  top: 2px;
+  right: calc(100% - var(--u) * 2 - 122px);
+}
+
+.mode-card.open .resume::before {
+  opacity: 1;
+}
+
+.levels {
+  position: absolute;
+  left: calc(var(--u) * 2);
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  height: clamp(54px, calc(var(--u) * 1.35), 72px);
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--m1) 55%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--m1) 9%, rgba(6, 10, 28, 0.95));
+  opacity: 0;
+  transform: translateX(110vw);
+  transition: transform 0.16s ease-in, opacity 0.16s ease-in;
+}
+
+.mode-card.open .level {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 38ms), opacity 0.1s linear calc(var(--i) * 38ms);
+}
+
+.level b {
+  font-size: 15px;
   font-weight: 650;
-  letter-spacing: 0.01em;
 }
 
-.mode-text p {
-  margin: 3px 0 0;
-  font-size: 13.5px;
+.level small {
+  font-size: 12px;
   color: var(--ink-dim);
 }
 
-.mode-count {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--m1);
+.level:active {
+  background: color-mix(in srgb, var(--m1) 32%, rgba(6, 10, 28, 0.95));
 }
 
-.mode-count small {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--ink-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+/* On a wide window the strip's left edge fades too, instead of ending in mid-air. */
+@media (min-width: 600px) {
+  .mode-art {
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 34%, transparent 66%);
+  }
 }
 
-.mode-body {
-  max-height: 0;
-  overflow: hidden;
-  padding: 0 16px;
-  transition: max-height 0.4s cubic-bezier(0.2, 1, 0.3, 1), padding 0.3s;
+/* Calm effects and reduced motion: the levels fade in where they stand. */
+[data-effects="low"] :is(.mode-name, .resume, .mode-art) {
+  transition: none;
 }
 
-.mode-card.open .mode-body {
-  max-height: 260px;
-  padding: 0 16px 16px;
+[data-effects="low"] .level,
+[data-effects="low"] .mode-card.open .level {
+  transform: none;
+  transition: opacity 0.12s linear;
 }
 
-.mode-body .resume {
-  width: 100%;
-  margin-bottom: 10px;
-  --a1: var(--m1);
-  --a2: var(--m2);
-}
+@media (prefers-reduced-motion: reduce) {
+  .mode-name,
+  .resume,
+  .mode-art {
+    transition: none;
+  }
 
-.mode-body .chips {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  .level,
+  .mode-card.open .level {
+    transform: none;
+    transition: opacity 0.12s linear;
+  }
 }
 
 .home-foot {
