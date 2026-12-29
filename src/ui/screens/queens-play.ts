@@ -3,7 +3,7 @@ import { attacks, colOf, rowOf } from "../../engine/queens/geometry";
 import type { QueensHint, RegionNamer } from "../../engine/queens/hints";
 import { decodeQueens, encodeQueens, type QueensPackEntry } from "../../engine/queens/pack";
 import { CROSS, EMPTY, QUEEN, type QCell, type QueensPuzzle } from "../../engine/queens/types";
-import type { Difficulty } from "../../engine/types";
+import { DIFFICULTIES, type Difficulty } from "../../engine/types";
 import { loadQueensPack, pickNext, resumeSaved } from "../../game/packs";
 import { QueensGame, type QueensEvent, type SavedQueens } from "../../game/queens-game";
 import { clearSaved, loadSaved, storeSaved, type App, type Screen } from "../app";
@@ -63,6 +63,8 @@ class QueensPlay implements Screen {
   /** Gesture help, or the scratch bar (Wipe / Keep) while scratching. */
   private helpEl: HTMLElement;
   private helpScratch: boolean | null = null;
+  /** Still in their first few Queens levels, at any difficulty. */
+  private newToQueens = DIFFICULTIES.reduce((n, d) => n + (loadProgress().beaten[`queens-${d}`] ?? 0), 0) < HELP_LEVELS;
   /** What the current drag paints: ✕s, or (started on an ✕) empties. */
   private dragMark: typeof CROSS | typeof EMPTY = CROSS;
   private tick = 0;
@@ -248,7 +250,10 @@ class QueensPlay implements Screen {
     sound.setIntensity(p);
   }
 
-  /** The gesture line, swapped for Wipe / Keep while scratching (rebuilt only when that flips). */
+  /**
+   * The gesture line, swapped for Wipe / Keep while scratching (rebuilt only when that flips). It
+   * retires after the first few levels, leaving its space so the board never moves; Learn keeps it.
+   */
   private renderHelp(): void {
     const on = this.game.scratching;
     if (this.helpScratch === on) return;
@@ -260,7 +265,9 @@ class QueensPlay implements Screen {
             h("button", { class: "qchip", type: "button", "data-testid": "scratch-wipe", onclick: () => this.game.wipeScratch() }, "Wipe"),
             h("button", { class: "qchip keep", type: "button", "data-testid": "scratch-keep", onclick: () => this.game.keepScratch() }, "Keep"),
           ]
-        : [h("span", null, "Tap ✕ · double-tap queen · hold to clear · drag to ✕ many")]),
+        : this.newToQueens
+          ? [h("span", null, "Tap ✕ · double-tap queen · hold to clear · drag to ✕ many")]
+          : []),
     );
   }
 
@@ -547,6 +554,9 @@ class QueensPlay implements Screen {
 
 /** From the solve to the next level: the fireworks play and the finale's chord resolves first. */
 const ADVANCE_MS = 2400;
+
+/** Queens levels solved before the gesture line has done its job. */
+const HELP_LEVELS = 3;
 
 /** From the loss to the answer and stats: the last move lands first. */
 const REVEAL_MS = 600;

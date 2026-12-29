@@ -55,6 +55,8 @@ in §4.
 - Placing a digit auto-removes it from notes in the same row/col/box/**cage**, and (killer) takes
   out of the cage's other notes any digit its remaining sum no longer allows (setting).
 - Highlights: selected cell, its peers, its cage, every cell with the same digit, matching notes.
+  Matching digits get one plain light square whatever the digit's colour: red is only for
+  mistakes, and a wrong digit or queen has a red outline as well, so colour isn't the only cue.
   Notes show at full strength in the selected cell, its peers and its cage and stay quiet (but
   readable, 4.5:1 or better) elsewhere; your own notes are warm, auto notes cool.
 - Digit pad shows how many of each digit remain; finished digits dim.
@@ -250,7 +252,7 @@ had selected, so a double tap on it can't enter a digit.
   named — it's meant to be felt, not announced). Cells stay live during
   them; Calm effects / reduced motion get a short fade. `?entrance=<style>` pins one (previews,
   tests).
-- Mistake: shake, red sparks, muted thud, explanation toast.
+- Mistake: shake, red sparks, a red outline, muted thud, explanation toast.
 - **Allow mistakes** (Settings → Play): *Yes* (the default) never ends a game; *Limited* shows a
   number box (default 3, 1–99) and forgives that many; *Hardcore* forgives none. One mistake over
   the limit loses the puzzle on the spot: GAME OVER, and the board locks (no undo, hints or

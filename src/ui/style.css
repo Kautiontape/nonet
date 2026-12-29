@@ -723,8 +723,8 @@ button:disabled {
   border-radius: 14px;
   background: none;
   color: var(--ink-dim);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
   transition: color 0.2s, background 0.2s;
 }
 
@@ -795,9 +795,10 @@ button:disabled {
 
 .num small {
   position: absolute;
-  bottom: 5px;
-  font-size: 10px;
-  color: var(--ink-faint);
+  bottom: 4px;
+  font-size: 13px;
+  line-height: 1;
+  color: #c3cdf0;
 }
 
 .num:active,
@@ -1008,12 +1009,13 @@ button:disabled {
   background: rgba(255, 255, 255, 0.055);
 }
 
+/* Matching digits: a plain light square, whatever the digit's colour, so red only ever means a mistake. */
 .cell.same {
-  background: color-mix(in srgb, var(--dc) 20%, transparent);
+  background: rgba(150, 185, 255, 0.2);
 }
 
 .cell.same .v {
-  text-shadow: 0 0 14px var(--dc), 0 0 4px var(--dc);
+  text-shadow: none;
 }
 
 .cell.sel {
@@ -1093,8 +1095,20 @@ button:disabled {
   }
 }
 
+/* A mistake has an outline too, so it doesn't rest on red alone. */
 .cell.wrong {
   background: rgba(255, 77, 109, 0.12);
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+
+/* Selected as well: the selection's ring, with the mistake's inside it. */
+.cell.sel.wrong {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--a1) 85%, white), inset 0 0 0 4px var(--bad);
+  animation: none;
+}
+
+.play.notes-mode .cell.sel.wrong {
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--bad) 75%, transparent);
 }
 
 .cell.conflict {
@@ -2743,10 +2757,12 @@ body:has(.result:not(.out)) .play :is(.topbar, .progress, .stats) {
   40%,
   100% {
     background-color: rgba(255, 77, 109, 0.22);
+    box-shadow: inset 0 0 0 2px var(--bad);
   }
   50%,
   90% {
     background-color: rgba(61, 255, 154, 0.16);
+    box-shadow: inset 0 0 0 2px var(--good);
   }
 }
 
@@ -3164,14 +3180,16 @@ body:has(.result:not(.out)) .play :is(.topbar, .progress, .stats) {
   height: 44px;
   margin-top: 4px;
   text-align: center;
-  font-size: 12px;
-  color: var(--ink-faint);
+  text-wrap: balance;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #dfe7ff;
   flex: none;
 }
 
 .play.scratch-mode .qhelp {
   color: color-mix(in srgb, var(--a2) 75%, white);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .qchip {
@@ -3323,6 +3341,11 @@ body:has(.result:not(.out)) .play :is(.topbar, .progress, .stats) {
   50% {
     box-shadow: inset 0 0 0 3px var(--bad), inset 0 0 18px var(--bad);
   }
+}
+
+/* The dark line keeps the outline clear of a red or pink region. */
+.qcell.wrong {
+  box-shadow: inset 0 0 0 3px var(--bad), inset 0 0 0 4.5px rgba(6, 8, 20, 0.75);
 }
 
 .qcell.wrong .crown {
