@@ -345,7 +345,6 @@ export class SudokuBoard {
         n.classList.toggle("on", on);
         n.classList.toggle("auto", dim);
         n.classList.toggle("match", (on || dim) && k === hd);
-        n.className = n.className.replace(/\bm-\w+\b|\bghost\b/g, "").trim();
       }
       el.setAttribute(
         "aria-label",
@@ -450,6 +449,8 @@ export class SudokuBoard {
     const hint = this.hint;
     const rung = this.hintRung;
     for (const el of this.cellEls) el.classList.remove("h-area", "h-dim", "h-focus", "h-source", "h-target", "h-place", "h-elim", "h-ref", "h-quiet");
+    // The hint's own marks go too, whoever calls; the player's notes and the auto layer stay.
+    for (const n of this.board.querySelectorAll('.notes i.ghost, .notes i[class*="m-"]')) n.className = n.className.replace(/\bm-\w+\b|\bghost\b/g, "").trim();
     while (this.hintG.firstChild) this.hintG.firstChild.remove();
     for (const p of this.cagePaths.values()) p.classList.remove("h-cage");
     this.board.classList.toggle("hinting", !!hint && rung > 0);
