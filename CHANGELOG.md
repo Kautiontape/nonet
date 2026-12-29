@@ -5,6 +5,9 @@ written for players. Read `docs/CHANGELOG-STYLE.md` before adding to it.
 
 ## Unreleased
 
+- **Messages stay off the board.** Tips and mistake messages appear above it, or beside it on a wide screen; tips are shorter and go at your first move.
+- Σ45 explains itself the first time you tap it.
+- After a Game Over, "Tap to continue" sits under the board instead of over the digit pad.
 - Fixed: a hint's green and coloured notes could stay on the board after you closed the hint.
 
 ## 1.2.1 — 2026-12-23

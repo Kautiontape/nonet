@@ -23,7 +23,7 @@ import { openPause, timerButton } from "../components/pause";
 import { SudokuBoard } from "../components/sudoku-board";
 import { lossHold } from "../components/loss-hold";
 import { hideResult, showLoss, showResult } from "../components/result-banner";
-import { clearToast, toast } from "../components/toast";
+import { clearTip, clearToast, placeToasts, tip, toast } from "../components/toast";
 import { flip, formatTime, h, holdable, shiftOnly, svgIcon } from "../dom";
 import { callout } from "../fx/callout";
 import { enterLevel, leaveLevel } from "../fx/levels";
@@ -98,6 +98,8 @@ class SudokuPlay implements Screen {
   /** After a solve: the countdown to the next level. */
   private advanceTimer = 0;
   private finished = false;
+  /** The player has made a move: a first-game tip has nothing left to say. */
+  private moved = false;
   /** A lost game with its answer on the board. */
   private revealed = false;
   private offs: (() => void)[] = [];
@@ -236,16 +238,8 @@ class SudokuPlay implements Screen {
     if (firstTime(`tip-${mode}`))
       setTimeout(
         () =>
-          // Skipped if they've already found Hint: the open sheet would sit under it.
-          !this.sheet.isOpen &&
-          toast(
-            mode === "killer"
-              ? "Each dashed cage adds up to its number. Stuck? Tap Hint: every tap reveals a little more, and Σ45 works out a house for you."
-              : "Stuck? Tap Hint: first it says where to look, then the technique, then why it works.",
-            "info",
-            6500,
-            true,
-          ),
+          // Skipped if they're already under way, or have found Hint.
+          !this.moved && !this.sheet.isOpen && this.el.isConnected && tip(mode === "killer" ? "Each cage adds up to its number." : "Stuck? Hint shows you where to look first."),
         900,
       );
   }
@@ -414,6 +408,11 @@ class SudokuPlay implements Screen {
     this.lensKind = kind;
     sound.ui("toggle");
     this.render();
+    if (!kind) clearTip();
+    else if (firstTime("tip-lens")) {
+      clearToast();
+      tip("A row, column or box always adds up to 45. Subtract its cages to find the rest.");
+    }
   }
 
   /** The 45 rule for the selected cell's row, column or box, worked out on the board. */
@@ -664,6 +663,8 @@ class SudokuPlay implements Screen {
   // Game events → light and sound
 
   private onEvent(e: GameEvent): void {
+    this.moved = true;
+    clearTip();
     const fx = this.app.fx;
     switch (e.type) {
       case "place": {
@@ -811,7 +812,8 @@ class SudokuPlay implements Screen {
     const g = this.game;
     this.el.dataset.lost = "true";
     this.closeHint();
-    this.el.append(lossHold(() => (hideResult(), this.advance())));
+    placeToasts();
+    this.el.append(lossHold(this.el, () => (hideResult(), this.advance())));
     const box = this.board.el.getBoundingClientRect();
     callout("GAME OVER", { size: "huge", color: LOST_COLOR, y: box.top + box.height * 0.4 });
     const c = this.board.center(40);

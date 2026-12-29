@@ -90,6 +90,17 @@ export function flipOffset(el: Element): number {
   return t && t !== "none" ? new DOMMatrixReadOnly(t).m42 : 0;
 }
 
+/** Where an element is laid out in the window, whatever transform (a flip, a level landing) it's mid-way through. */
+export function layoutBox(el: HTMLElement): { left: number; top: number; right: number; bottom: number } {
+  let left = 0;
+  let top = 0;
+  for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) {
+    left += e.offsetLeft;
+    top += e.offsetTop;
+  }
+  return { left, top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
+}
+
 /** Center of an element in viewport coordinates. */
 export function centerOf(el: Element): { x: number; y: number } {
   const r = el.getBoundingClientRect();

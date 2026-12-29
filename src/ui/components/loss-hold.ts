@@ -3,12 +3,14 @@
  * read the answer for as long as they like. It opens a moment in, so a tap meant for the board can't
  * skip it, and then a tap anywhere (or Enter) moves on. It goes when the screen does.
  */
-import { h } from "../dom";
+import { h, layoutBox } from "../dom";
 
 /** Longer than the answer takes to come up, and than a fast player's next tap. */
 const ARM_MS = 1200;
 
-export function lossHold(onContinue: () => void): HTMLElement {
+/** `play` is the lost game's screen: "Tap to continue" sits in the gap under its board. */
+export function lossHold(play: HTMLElement, onContinue: () => void): HTMLElement {
+  const pill = h("span", null, "Tap to continue");
   const el = h(
     "button",
     {
@@ -22,9 +24,18 @@ export function lossHold(onContinue: () => void): HTMLElement {
         onContinue();
       },
     },
-    h("span", null, "Tap to continue"),
+    pill,
   );
+  // Centred in the gap, or just under the board (over the tools, which are out of play) where there's less room than that.
+  const place = () => {
+    if (!el.isConnected) return removeEventListener("resize", place);
+    const under = layoutBox(play.querySelector<HTMLElement>(".board-area > *")!).bottom;
+    const gap = layoutBox(play.querySelector<HTMLElement>(".tools")!).top - under;
+    pill.style.top = `${under + Math.max(4, (gap - pill.offsetHeight) / 2)}px`;
+  };
+  addEventListener("resize", place);
   window.setTimeout(() => {
+    place();
     el.disabled = false;
     el.focus({ preventScroll: true });
   }, ARM_MS);

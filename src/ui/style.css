@@ -1837,10 +1837,14 @@ button:disabled {
   pointer-events: none;
 }
 
-/* While a hint is open the sheet owns the bottom of the screen: toasts drop in from the top. */
-body:has(.play.hint-open) .toasts {
-  top: calc(8px + env(safe-area-inset-top));
-  bottom: auto;
+/* Beside the board, on a wide window (ui/components/toast.ts places it). */
+.toasts.beside {
+  justify-content: flex-start;
+  padding: 0 16px 0 0;
+}
+
+.toasts.beside .toast {
+  max-width: 300px;
 }
 
 .toast {
@@ -1849,6 +1853,8 @@ body:has(.play.hint-open) .toasts {
   border-radius: 14px;
   font-size: 14.5px;
   line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
   background: rgba(10, 14, 36, 0.94);
   border: 1px solid var(--line);
   box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.8);
@@ -1868,17 +1874,18 @@ body:has(.play.hint-open) .toasts {
   animation: toast-out 0.35s ease-in forwards;
 }
 
+/* In and out upwards: just above the board, a message must not slide across it. */
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.96);
+    transform: translateY(-10px) scale(0.96);
   }
 }
 
 @keyframes toast-out {
   to {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
   }
 }
 
@@ -2684,10 +2691,15 @@ body:has(.result:not(.out)) .play :is(.topbar, .progress, .stats) {
   white-space: nowrap;
 }
 
-.play[data-lost] :is(.tools, .numpad, .qhelp) {
+.play[data-lost] :is(.tools, .numpad) {
   opacity: 0.45;
   pointer-events: none;
   transition: opacity 0.3s;
+}
+
+/* The way on takes their place. */
+.play[data-lost] :is(.cage-bar, .qhelp) {
+  visibility: hidden;
 }
 
 /* Game over: the answer, softer than what the player placed. */
@@ -2821,10 +2833,7 @@ body:has(.result:not(.out)) .play :is(.topbar, .progress, .stats) {
   position: fixed;
   inset: 0;
   z-index: 40;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0 16px calc(36px + env(safe-area-inset-bottom));
+  padding: 0;
   border: none;
   background: none;
   color: var(--ink);
@@ -2840,8 +2849,13 @@ body:has(.result:not(.out)) .play :is(.topbar, .progress, .stats) {
   outline: none;
 }
 
+/* In the gap under the board (ui/components/loss-hold.ts sets how far down). */
 .loss-hold span {
-  padding: 12px 22px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 22px;
+  white-space: nowrap;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--a1) 50%, transparent);
   background: rgba(10, 14, 40, 0.9);

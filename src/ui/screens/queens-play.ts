@@ -12,7 +12,7 @@ import { openPause, timerButton } from "../components/pause";
 import { QueensBoard } from "../components/queens-board";
 import { lossHold } from "../components/loss-hold";
 import { hideResult, showLoss, showResult } from "../components/result-banner";
-import { clearToast, toast } from "../components/toast";
+import { clearTip, clearToast, placeToasts, tip, toast } from "../components/toast";
 import { flip, formatTime, h, svgIcon } from "../dom";
 import { callout } from "../fx/callout";
 import { enterLevel, leaveLevel } from "../fx/levels";
@@ -69,6 +69,8 @@ class QueensPlay implements Screen {
   /** After a solve: the countdown to the next level. */
   private advanceTimer = 0;
   private finished = false;
+  /** The player has made a move: a first-game tip has nothing left to say. */
+  private moved = false;
   /** A lost game with its answer on the board. */
   private revealed = false;
   private offs: (() => void)[] = [];
@@ -173,7 +175,7 @@ class QueensPlay implements Screen {
     sound.startMusic();
     requestAnimationFrame(() => this.enter());
     if (firstTime("tip-queens"))
-      setTimeout(() => !this.sheet.isOpen && toast("One queen per row, column and colour, and queens never touch, not even diagonally.", "info", 6500, true), 900);
+      setTimeout(() => !this.moved && !this.sheet.isOpen && this.el.isConnected && tip("One queen per row, column and colour. Queens never touch."), 900);
   }
 
   destroy(): void {
@@ -301,6 +303,8 @@ class QueensPlay implements Screen {
   }
 
   private onEvent(e: QueensEvent): void {
+    this.moved = true;
+    clearTip();
     const fx = this.app.fx;
     const n = this.game.n;
     switch (e.type) {
@@ -436,7 +440,8 @@ class QueensPlay implements Screen {
     const g = this.game;
     this.el.dataset.lost = "true";
     this.closeHint();
-    this.el.append(lossHold(() => (hideResult(), this.advance())));
+    placeToasts();
+    this.el.append(lossHold(this.el, () => (hideResult(), this.advance())));
     const box = this.board.el.getBoundingClientRect();
     callout("GAME OVER", { size: "huge", color: LOST_COLOR, y: box.top + box.height * 0.4 });
     this.app.bg.pulse(innerWidth / 2, box.top + box.height / 2, LOST_COLOR, 2);

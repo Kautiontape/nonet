@@ -1493,6 +1493,97 @@ test("queens hardcore: a wrong queen loses the puzzle, the answer shows, and a t
   await expect(page.locator(".play:not([data-lost])")).toBeVisible({ timeout: 8000 });
   await expect(page.locator(".play .title")).toContainText("Lv 1");
 });
+
+/** The boxes of the message and whichever of `parts` it overlaps on screen. */
+async function covered(page: Page, parts: string[]): Promise<string[]> {
+  return page.evaluate((parts) => {
+    const box = (q: string) => document.querySelector(q)?.getBoundingClientRect();
+    const t = box(".toast:not(.out)");
+    if (!t) return ["no message showing"];
+    const out = parts.filter((q) => {
+      const r = box(q);
+      return !!r && r.height > 0 && t.left < r.right - 1 && t.right > r.left + 1 && t.top < r.bottom - 1 && t.bottom > r.top + 1;
+    });
+    if (t.top < 0 || t.left < 0 || t.right > innerWidth || t.bottom > innerHeight) out.push("the window's edge");
+    return out;
+  }, parts);
+}
+
+const GAME = [".board-area > *", ".cage-bar", ".qhelp", ".tools", ".numpad"];
+const SCREENS = [
+  { width: 412, height: 915 },
+  { width: 360, height: 640 },
+  { width: 1280, height: 720 },
+];
+
+test("first-game tips and mistake messages never cover the board, the cage bar or the tools", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const size of SCREENS)
+    for (const key of ["classic-easy", "killer-easy", "queens-easy"]) {
+      await page.setViewportSize(size);
+      await page.goto("/");
+      await page.evaluate(() => localStorage.clear());
+      await page.goto(playUrl(key));
+      const at = `${key} at ${size.width}×${size.height}`;
+      const toast = page.locator(".toast:not(.out)");
+      await expect(toast, at).toBeVisible();
+      await landed(page);
+      expect(await covered(page, GAME), `the tip in ${at}`).toEqual([]);
+      if (key === "queens-easy") {
+        // The first move takes the tip away.
+        await page.locator(".qcell").nth(0).dblclick();
+        await expect(page.locator(".tip-toast:not(.out)")).toHaveCount(0);
+        await page.locator(".qcell").nth(1).dblclick(); // the same row: they clash
+      } else {
+        await page.locator(".board .cell:not(.given)").first().click();
+        await expect(page.locator(".tip-toast:not(.out)")).toHaveCount(1); // looking isn't a move
+        for (let d = 1; d <= 9 && !(await page.locator(".cell.wrong").count()); d++) await digitKey(page, d).click();
+      }
+      await expect(page.locator(".toast.bad:not(.out)"), at).toBeVisible();
+      expect(await covered(page, GAME), `a mistake in ${at}`).toEqual([]);
+    }
+});
+
+test("killer: Σ45 is explained the first time it's tapped, and only then", async ({ page }) => {
+  await page.goto(playUrl("killer-easy"));
+  await landed(page);
+  await page.getByTestId("lens").click();
+  await expect(page.locator(".tip-toast")).toContainText("adds up to 45");
+  expect(await covered(page, GAME)).toEqual([]);
+  await page.getByTestId("lens").click();
+  await expect(page.locator(".tip-toast:not(.out)")).toHaveCount(0);
+  await page.getByTestId("lens").click();
+  await expect(page.locator(".cell.lens-region")).toHaveCount(9);
+  await expect(page.locator(".tip-toast:not(.out)")).toHaveCount(0);
+});
+
+test("a lost game's Tap to continue sits under the board, off the board and the pad", async ({ page }) => {
+  test.setTimeout(60_000);
+  await playUnder(page, { allowMistakes: "hardcore" });
+  for (const size of SCREENS)
+    for (const key of ["classic-easy", "killer-easy", "queens-easy"]) {
+      await page.setViewportSize(size);
+      await page.goto(playUrl(key));
+      await landed(page);
+      if (key === "queens-easy") {
+        await page.locator(".qcell").nth(0).dblclick();
+        if (!(await page.locator(".play[data-lost]").count())) await page.locator(".qcell").nth(1).dblclick();
+      } else {
+        await page.locator(".board .cell:not(.given)").first().click();
+        for (let d = 1; d <= 9 && !(await page.locator(".play[data-lost]").count()); d++) await digitKey(page, d).click();
+      }
+      await expect(page.getByTestId("loss-continue")).toBeEnabled();
+      const y = await page.evaluate(() => {
+        const box = (q: string) => document.querySelector(q)?.getBoundingClientRect();
+        const pill = box(".loss-hold span")!;
+        return { pill: [pill.top, pill.bottom], board: box(".board-area > *")!.bottom, floor: (box(".numpad") ?? box(".tools"))!.top };
+      });
+      const at = `${key} at ${size.width}×${size.height}`;
+      expect(y.pill[0], at).toBeGreaterThanOrEqual(y.board);
+      expect(y.pill[1], at).toBeLessThanOrEqual(y.floor);
+    }
+});
+
 test("the build keeps the blur behind Settings, Pause and the results banner", async ({ page }) => {
   // Chrome reads only the standard property, which the minifier drops if the source spells out both.
   const blur = (q: string) => page.locator(q).evaluate((el) => getComputedStyle(el).backdropFilter);
