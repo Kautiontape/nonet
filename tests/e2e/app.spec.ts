@@ -361,6 +361,44 @@ test("hint text colours each square it names and rings that square in the same c
   await expect(page.locator(".ref-ring.on")).toHaveCount(0);
 });
 
+test("closing a hint takes its marks off the board, however it's closed, and leaves your own notes", async ({ page }) => {
+  await page.goto(playUrl("classic-easy"));
+  await readBoard(page);
+  const sheet = page.getByTestId("hint-sheet");
+  const marks = page.locator('.board .notes i.ghost, .board .notes i[class*="m-"]');
+  const toWhy = async () => {
+    await page.getByTestId("tool-hint").click();
+    await page.getByTestId("hint-next").click(); // → what
+    await page.getByTestId("hint-next").click(); // → why: the hint pencils its candidates in
+    await expect(marks).not.toHaveCount(0);
+  };
+  // Pencil in one of the digits the hint marks, so it's both the player's note and the hint's mark.
+  await toWhy();
+  const marked = (await page.locator(".board .cell:has(.notes i.ghost)").first().getAttribute("data-cell"))!;
+  const mine = cellLocator(page, Number(marked)).locator(".notes i.ghost").first();
+  const digit = Number(await mine.textContent());
+  await page.keyboard.press("Escape");
+  await expect(marks).toHaveCount(0);
+  await cellLocator(page, Number(marked)).click();
+  await page.keyboard.press("n");
+  await page.keyboard.press(String(digit));
+  const own = page.locator(".board .notes i.on");
+  await expect(own).toHaveCount(1);
+
+  for (const close of [
+    () => page.getByRole("button", { name: "Close hint" }).click(),
+    () => page.keyboard.press("Escape"),
+    () => cellLocator(page, 40).click(),
+  ]) {
+    await toWhy();
+    await close();
+    await expect(sheet).not.toHaveClass(/open/);
+    await expect(marks).toHaveCount(0);
+    await expect(own).toHaveCount(1);
+    await expect(own).toHaveText(String(digit));
+  }
+});
+
 test("a tap on the board while a hint is open only closes it: nothing is selected or placed", async ({ page }) => {
   await page.goto(playUrl("classic-easy"));
   const board = await readBoard(page);
