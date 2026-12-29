@@ -6,6 +6,10 @@ import { h, layoutBox } from "../dom";
 
 let layer: HTMLElement | null = null;
 let timer = 0;
+/** The board glides back to full size as a hint closes: a message up at the time moves with it. */
+let boardSize: ResizeObserver | null = null;
+
+const PLAY_BOARD = ".play .board-area > *";
 
 /** A tip waits for the first move; this is for a player who only looks. */
 const TIP_MS = 12_000;
@@ -16,6 +20,7 @@ export function mountToasts(root: HTMLElement): void {
   layer = h("div", { class: "toasts", role: "status", "aria-live": "polite" });
   root.append(layer);
   addEventListener("resize", placeToasts);
+  boardSize = new ResizeObserver(placeToasts);
 }
 
 /** Show one message at a time; tone colours the glow. `ifIdle` skips it if another is showing. */
@@ -24,6 +29,9 @@ export function toast(text: string, tone: "info" | "bad" | "good" = "info", ms =
   if (ifIdle && layer.querySelector(".toast:not(.out)")) return;
   layer.replaceChildren(h("div", { class: `toast ${tone}`, "data-testid": "toast" }, text));
   placeToasts();
+  boardSize?.disconnect();
+  const board = document.querySelector(PLAY_BOARD);
+  if (board) boardSize?.observe(board);
   clearTimeout(timer);
   timer = window.setTimeout(() => layer?.firstElementChild?.classList.add("out"), ms);
 }
@@ -48,7 +56,7 @@ export function clearToast(): void {
 export function placeToasts(): void {
   if (!layer) return;
   const play = document.querySelector<HTMLElement>(".play");
-  const board = play?.querySelector<HTMLElement>(".board-area > *");
+  const board = document.querySelector<HTMLElement>(PLAY_BOARD);
   layer.removeAttribute("style");
   layer.classList.remove("beside");
   if (!play || !board) return;

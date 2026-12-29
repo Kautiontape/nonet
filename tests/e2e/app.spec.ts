@@ -1653,6 +1653,22 @@ test("a lost game's Tap to continue sits under the board, off the board and the 
     }
 });
 
+test("the message after applying a hint keeps clear of the board, which grows back as the sheet closes", async ({ page }) => {
+  for (const size of [...SCREENS, { width: 800, height: 900 }]) {
+    await page.setViewportSize(size);
+    await page.goto(playUrl("queens-hard"));
+    await landed(page);
+    const sheet = page.getByTestId("hint-sheet");
+    await page.getByTestId("tool-hint").click();
+    await expect(sheet).toHaveClass(/open/);
+    for (let i = 0; i < 3; i++) await page.getByTestId("hint-next").click(); // what → why → apply
+    await expect(sheet).not.toHaveClass(/open/);
+    await expect(page.locator(".toast.good:not(.out)")).toBeVisible();
+    await page.waitForTimeout(600); // the board is back to full size
+    expect(await covered(page, GAME), `at ${size.width}×${size.height}`).toEqual([]);
+  }
+});
+
 test("queens: the gesture line goes after the first few levels, and its space stays", async ({ page }) => {
   await page.goto(playUrl("queens-easy"));
   const help = page.getByTestId("qhelp");
