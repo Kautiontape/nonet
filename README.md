@@ -85,6 +85,8 @@ Two copies on one host, both built by a self-hosted GitHub Actions runner on **k
   are in `docs/CHANGELOG-STYLE.md`. A pre-release tag (`v0.2.0-beta.1`) never deploys
   production; it only names the beta.
 
+A release tag also builds the itch.io copy (`.github/workflows/itch.yml`, `docs/itch.md`).
+
 Settings shows the build's `git describe`: "Version 0.1.0" at a tag, "Beta v0.1.0-3-gabc1234"
 past one (both checkouts fetch tags for this).
 
@@ -107,5 +109,6 @@ round. Pull requests run `npm run check` on GitHub's runners (`.github/workflows
 - What it does: `docs/SPEC.md`
 - How it's built: `docs/ARCHITECTURE.md`
 - Status and next steps: `docs/MILESTONES.md`
+- The itch.io page and its build: `docs/itch.md`
 - What's new, for players: `CHANGELOG.md` (how to write it: `docs/CHANGELOG-STYLE.md`)
 - Rules for Claude Code: `CLAUDE.md`

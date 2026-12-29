@@ -1,0 +1,39 @@
+name: Publish to itch.io
+# A release (a tag like v1.2.0) also goes to itch.io, once the page exists and the repository has a
+# BUTLER_API_KEY secret. Without the key it builds, warns and uploads nothing. See docs/itch.md.
+on:
+  push:
+    tags: ["v*", "!v*-*"]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The version under Settings is `git describe`, which needs the tags.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:itch
+      # From itch.io's own server. The address ends in LATEST, so there is no version to pin.
+      - name: Install butler
+        run: |
+          curl -sSfL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          mkdir -p "$HOME/.local/bin"
+          unzip -q butler.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/butler"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Upload
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::warning title=Not uploaded to itch.io::BUTLER_API_KEY is not set. Run scripts/itch-deploy.sh ${GITHUB_REF_NAME#v} by hand."
+            exit 0
+          fi
+          scripts/itch-deploy.sh "${GITHUB_REF_NAME#v}"

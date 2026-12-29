@@ -19,6 +19,7 @@ feel. Read `docs/SPEC.md` (what), `docs/ARCHITECTURE.md` (how), `docs/MILESTONES
 - `npm run stats` — profile every pack, v1 beside v2. `npx tsx scripts/gen-bench.ts` — generator cost
   and sub-target mix per band.
 - `npm run build:artifact` — a copy for hosting as a single page (no service worker), in `dist-artifact/`.
+- `npm run build:itch` — the itch.io upload, `dist-itch/nonet-itch.zip` (no service worker, no sync). See `docs/itch.md`.
 - `npx tsx scripts/audio-check.ts` — offline render + level checks for the synth (needs Chromium).
 
 ## Rules
