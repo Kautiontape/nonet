@@ -21,6 +21,7 @@ plays Nonet on their phone and has never seen the code.
 - **Fixes say what went wrong:** "Fixed: the timer kept running behind the results banner."
 - **Big changes get a bold lead** of two to five words, then the sentence:
   `**Back up your progress.** Settings → Data saves …`. Small ones are a plain sentence.
+- **Mention a visual change once.**
 - **Biggest first**, at most 8 bullets per release. Fold leftovers into one bullet:
   "Smaller fixes and polish."
 
