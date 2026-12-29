@@ -6,7 +6,7 @@ written for players. Read `docs/CHANGELOG-STYLE.md` before adding to it.
 ## Unreleased
 
 - **A new title screen.** Each game shows a corner of its board; tap one and its four levels slide in, or tap the line under its name to carry on.
-- **Settings and Scores look like the puzzles.** Settings rows sit on grid lines with two-square switches, and Scores is one table of best times.
+- **Menus look like the puzzles.** Settings sits on grid lines with two-square switches, Scores is one table, and the title screen's buttons are a row of cells.
 - **Messages stay off the board.** Tips and mistake messages appear above it, or beside it on a wide screen; tips are shorter and go at your first move.
 - Mistakes have a red outline, and matching digits share one plain highlight, so red always means something is wrong.
 - Σ45 explains itself the first time you tap it.
