@@ -229,8 +229,8 @@ button:disabled {
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: space-evenly;
-  gap: 16px;
+  justify-content: center;
+  gap: 18px;
   margin: 0 -16px;
 }
 

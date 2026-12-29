@@ -57,6 +57,12 @@ for (const [width, height] of [[360, 640], [412, 915], [1280, 720]] as const)
     expect(await apart(".mode-name", ".resume")).toBe(true);
     expect(await apart(".resume", ".level")).toBe(true);
     expect(await apart(".mode-name", ".level:last-child")).toBe(true);
+    // The three games sit together, midway between the header and the footer.
+    const at = async (q: string) => { const b = (await page.locator(q).boundingBox())!; return [b.y, b.y + b.height] as const; };
+    const [list, first, second, last] = [await at(".mode-list"), await at(".mode-classic"), await at(".mode-killer"), await at(".mode-queens")];
+    expect(second[0] - first[1]).toBeLessThanOrEqual(20);
+    expect(last[0] - second[1]).toBeLessThanOrEqual(20);
+    expect(Math.abs(first[0] - list[0] - (list[1] - last[1]))).toBeLessThanOrEqual(1);
     // The footer is one row of cells along the bottom edge, and everything fits without scrolling.
     const foot = (await page.locator(".home-foot").boundingBox())!;
     expect(Math.round(foot.y + foot.height)).toBe(height);
