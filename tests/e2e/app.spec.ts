@@ -37,7 +37,7 @@ test("home: tapping a game slides its levels in, one game at a time", async ({ p
   await expect(page.getByTestId("mode-queens")).not.toHaveClass(/open/);
 });
 
-for (const [width, height] of [[360, 640], [412, 915], [1280, 720]] as const)
+for (const [width, height] of [[360, 640], [412, 915], [1280, 720], [820, 1180], [1920, 1080]] as const)
   test(`home: name, continue line and levels don't collide at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(playUrl("queens-medium"));
@@ -63,10 +63,17 @@ for (const [width, height] of [[360, 640], [412, 915], [1280, 720]] as const)
     expect(second[0] - first[1]).toBeLessThanOrEqual(20);
     expect(last[0] - second[1]).toBeLessThanOrEqual(20);
     expect(Math.abs(first[0] - list[0] - (list[1] - last[1]))).toBeLessThanOrEqual(1);
-    // The footer is one row of cells along the bottom edge, and everything fits without scrolling.
+    // On a phone the footer is one row of cells along the bottom edge, and everything fits without scrolling.
     const foot = (await page.locator(".home-foot").boundingBox())!;
-    expect(Math.round(foot.y + foot.height)).toBe(height);
-    if (width < 600) expect([foot.x, foot.width]).toEqual([0, width]);
+    if (width < 600) {
+      expect(Math.round(foot.y + foot.height)).toBe(height);
+      expect([foot.x, foot.width]).toEqual([0, width]);
+    } else {
+      // Bigger screens: the title, the games and the footer are one block in the middle.
+      const [top] = await at(".home-head");
+      expect(Math.abs(top - (height - foot.y - foot.height))).toBeLessThanOrEqual(2);
+      expect(foot.y - last[1]).toBeLessThanOrEqual(40);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
     await resume.click();
     await expect(page.getByTestId("qboard")).toBeVisible();
