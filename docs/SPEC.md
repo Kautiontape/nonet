@@ -96,6 +96,12 @@ in §4.
   and the music fades. A tap anywhere, Resume, Esc, Enter, Space or P carries on. Not offered
   once the puzzle is solved.
 - Games autosave per mode; "Continue" on the home screen resumes.
+- **Messages and tips** never cover the board, the cage bar, the tools or the pad: they sit just
+  above the board, or beside it where the window is wide enough (after a Game Over on a phone, over
+  the pad, which is out of play). The first game of each mode shows one short tip, Σ45 is explained
+  the first time it's tapped, and a tip goes at the player's next move.
+- Queens has a line of gestures under the board for the first three Queens levels (any
+  difficulty). Then it goes, but its space stays: the scratch bar uses it, and the board never moves.
 
 ### Mistakes that teach
 With instant checking on (default), a wrong digit is flagged and explained when a rule makes it
@@ -253,8 +259,8 @@ had selected, so a double tap on it can't enter a digit.
   each wrong queen trades places with its row's. Calm effects and reduced motion hold this still,
   the right digit with the wrong one small beside it. The results banner shows time, mistakes,
   hints and the % of the open squares solved, and stays. Unlike a solve, nothing moves on until
-  the player taps (anywhere, or Enter; it opens ~1.2 s in, so a fast tap can't skip it), then the
-  next board arrives. Nothing is scored: no solve, level, best time or history entry,
+  the player taps (anywhere, or Enter; it opens ~1.2 s in, so a fast tap can't skip it; "Tap to
+  continue" sits in the gap under the board), then the next board arrives. Nothing is scored: no solve, level, best time or history entry,
   and the lost game's save is cleared, so it can't be resumed; it stays in the draw for later. The
   stats line shows `Mistakes 1 / 3`, or `Hardcore`. A limit needs mistakes counted, so it holds
   *Flag mistakes instantly* on. Undoing a mistake doesn't take it back, a queens scratch counts
