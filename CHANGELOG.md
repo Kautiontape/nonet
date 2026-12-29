@@ -5,14 +5,14 @@ written for players. Read `docs/CHANGELOG-STYLE.md` before adding to it.
 
 ## Unreleased
 
-- **A new title screen.** Each game shows a corner of its board; tap one and its four levels slide in, or tap the line under its name to carry on.
-- **Menus look like the puzzles.** Settings sits on grid lines with two-square switches, Scores is one table, and the title screen's buttons are a row of cells.
-- **Messages stay off the board.** Tips and mistake messages appear above it, or beside it on a wide screen; tips are shorter and go at your first move.
-- Mistakes have a red outline, and matching digits share one plain highlight, so red always means something is wrong.
+- New look for the title screen, Settings and Scores.
+- Tips and mistake messages no longer cover the board.
+- Mistakes have a red outline, and matching digits share one highlight colour.
+- Digit counts and tool names are larger.
 - Σ45 explains itself the first time you tap it.
-- Easier to read: larger counts on the digit pad, larger tool names, and a brighter line of Queens gestures that goes away after your first few Queens levels.
-- Fixed: a hint's green and coloured notes could stay on the board after you closed the hint.
-- Smaller fixes and polish: menus blur the game behind them again, and "Tap to continue" after a Game Over no longer covers the digit pad.
+- The line of Queens gestures goes away after your first few levels.
+- Fixed: a hint's coloured notes could stay on the board after you closed the hint.
+- Fixed: "Tap to continue" covered the digit pad after a Game Over.
 
 ## 1.2.1 — 2026-12-23
 
